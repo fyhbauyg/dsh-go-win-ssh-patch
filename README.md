@@ -206,7 +206,26 @@ Get-Content "$env:USERPROFILE\.dsh\win-ssh-patch\shim.log" -Tail 20
 - 只针对 **Windows 远端**。Linux / macOS 远端本来就没这个问题
 - `sftp` 子系统不受影响（sshd 直接执行 `sftp-server.exe`，不经 shell）
 
-## 8. 构建
+**工程层面尚未具备的：**
+
+| 项 | 现状 | 影响 |
+|---|---|---|
+| 代码签名 | 无证书 | 首次运行会有 SmartScreen「未知发布者」提示，需点「更多信息 → 仍要运行」 |
+| 程序图标 | 无 | exe 显示系统默认图标，观感一般，不影响功能 |
+| 英文文档 | 仅中文 README | 非中文用户需借助翻译 |
+| 自动化测试 | 手工验证 | 无 CI；每次改动靠 `verify` + 实际启动回归 |
+| 系统更新自愈 | 无 | Windows 更新或重装 OpenSSH 可能重置 `HKLM\SOFTWARE\OpenSSH`，此时重跑 `install` 即可 |
+| 多用户机器 | 按执行 `install` 的账户安装 | `~/bin/dsh` 落在该用户 HOME；UAC 同用户提权是常态，用「其他用户身份运行」会装错位置 |
+| dsh.cmd 路径结构变化 | 有探测链兜底 | 若 DSH 未来大改目录结构，探测链可能全落空，此时用 `install --dsh "<路径>"` |
+
+## 8. 变更
+
+| 版本 | 变更 |
+|---|---|
+| v1.0.1 | runner 改为动态探测 dsh（不再写死路径）；新增 `version.txt` 与版本一致性检查；`uninstall` 额外清理 version/backup/log |
+| v1.0.0 | 首个版本：shim 接管 DefaultShell，`install` / `uninstall` / `verify` / `doctor` |
+
+## 9. 构建
 
 ```powershell
 pwsh -File .\build.ps1
