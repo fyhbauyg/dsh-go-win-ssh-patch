@@ -10,7 +10,7 @@ namespace DshGoWinSshPatch
 {
     internal static class Program
     {
-        private const string Version = "1.0.1";
+        private const string Version = "1.0.2";
         private const string PatchDirName = "win-ssh-patch";
         private const string OpenSshKey = @"SOFTWARE\OpenSSH";
 
@@ -109,6 +109,17 @@ namespace DshGoWinSshPatch
         private static int ShimMode(string script)
         {
             if (script == null) script = "";
+
+            // Windows 适配（v1.0.2）：
+            // DSH Go 用 Git bash 的 $HOME 展开 "~/..."，得到 POSIX 路径 /c/Users/...
+            // dsh（Windows 进程）把它解析成 C:\c\Users\...，会话落到另一个工作区。
+            // 在交给 bash 之前把 $HOME 改写成 Windows 形式，使 App 拿到的 home
+            // 与后续创建的会话 cwd 都正确。
+            if (script.IndexOf("DSHAPP home", StringComparison.Ordinal) >= 0)
+            {
+                string winHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).Replace('\\', '/');
+                script = script.Replace("${HOME}", winHome).Replace("$HOME", winHome);
+            }
 
             string bash = FindBash();
             if (bash == null)

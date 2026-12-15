@@ -222,6 +222,7 @@ Get-Content "$env:USERPROFILE\.dsh\win-ssh-patch\shim.log" -Tail 20
 
 | 版本 | 变更 |
 |---|---|
+| v1.0.2 | shim 交脚本给 bash 前，把 DSH Go 连接脚本里的 `$HOME` 改写为 Windows 形式（`C:/Users/<user>`）。修复：App 用 Git bash 的 `$HOME` 展开 `~/Documents/dsh` 得到 POSIX 路径 `/c/Users/...`，dsh 在 Windows 上解析成 `C:\c\Users\...`，新会话落入错误工作区的问题。实测新会话 cwd 回到 `C:\Users\congge\Documents\dsh` |
 | v1.0.1 | runner 改为动态探测 dsh（不再写死路径）；新增 `version.txt` 与版本一致性检查；`uninstall` 额外清理 version/backup/log |
 | v1.0.0 | 首个版本：shim 接管 DefaultShell，`install` / `uninstall` / `verify` / `doctor` |
 
